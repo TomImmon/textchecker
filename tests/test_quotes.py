@@ -47,13 +47,22 @@ CORRECT = [
     "„Er rief ‚Hilfe‘ ganz laut.“",
     "Sie las „Faust“-Ausgaben und ging.",
     "„Ich weiß nicht …“, sagte sie.",
+    # Zitat als Satzteil (Objekt) – keine Fehler (gemeldete Fehlalarme)
+    "„Magda“, sagt sie und fügt „Ich bin Magda“ hinzu, als ich nicht gleich reagiere.",
+    "Ich sah auf. Lamperts Blick war freundlich, aber er schien auch hinter meine Stirn schauen zu "
+    "wollen. „Ja“, sagte ich, korrigierte dann zu einem „Äh, nein. Ich habe viel geübt.“ ",
+    "Sie hatte mich nur schief angelächelt und „Denk mal drüber nach“ gesagt. ",
+    "Aber ich hätte mich auch weigern und einfach „Fick dich!“ sagen können.",
+    "Sie fügt „Ich bin Magda“ hinzu.",
+    "Er sagte „Ja“ zu dem Vorschlag.",
 ]
 
 
 @pytest.mark.parametrize("text", CORRECT)
 def test_correct_speech_has_no_errors(tmp_path, text):
     ctx = _ctx(tmp_path, [text])
-    f = DirectSpeech().analyze(ctx, Scope.document(ctx.model), {"mode": "check", "hints": False})
+    # auch unsichere Hinweise (Gewicht 1) dürfen hier nicht anschlagen
+    f = DirectSpeech().analyze(ctx, Scope.document(ctx.model), {"mode": "check", "hints": True})
     # WR-17 (Stil uneinheitlich) ist bei »…« in einem sonst deutschen Dokument kein Fehler hier
     assert [x.rule_id for x in f if x.rule_id != "WR-17"] == []
 
@@ -66,6 +75,7 @@ def test_correct_speech_has_no_errors(tmp_path, text):
     ("„Ich komme,“ sagte er.", "WR-06", "„Ich komme“, sagte er."),
     ("„Ich komme.“, sagte er.", "WR-07", "„Ich komme“, sagte er."),
     ("„Ich komme“ sagte er.", "WR-08", "„Ich komme“, sagte er."),
+    ("Ich sah auf. „Ja“ sagte ich.", "WR-08", "Ich sah auf. „Ja“, sagte ich."),
     ("„Kommst du?“ fragte er.", "WR-08", "„Kommst du?“, fragte er."),
     ("„Kommst du“?, fragte er.", "WR-09", "„Kommst du?“, fragte er."),
     ("Er fragte: „Kommst du?“.", "WR-10", "Er fragte: „Kommst du?“"),

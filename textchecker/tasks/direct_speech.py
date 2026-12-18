@@ -73,6 +73,38 @@ _ABBR = re.compile(r"\b(z\.\s?B|d\.\s?h|u\.\s?a|bzw|ca|vgl|usw|etc|ggf|evtl|inkl
                    r"Jh|Hr|Fr|St|Abs|Art|S|f|ff)\.$")
 _END = ".!?…"
 
+# Wörter, nach denen ein Zitat Satzteil (Objekt) ist und keine eingeleitete/fortgesetzte Rede:
+# „zu einem „Äh, nein““, „mit den Worten „…““
+_GOVERNING = {
+    "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
+    "kein", "keine", "keinen", "keinem", "keiner", "mein", "meine", "meinem", "meinen", "dein", "deine",
+    "sein", "seine", "seinem", "seinen", "ihr", "ihre", "ihrem", "ihren", "unser", "unsere", "euer",
+    "dieser", "diese", "dieses", "diesem", "diesen", "jener", "jene", "jenes", "jenem", "jenen",
+    "zu", "zum", "zur", "mit", "von", "vom", "für", "als", "wie", "an", "am", "auf", "aus", "bei",
+    "beim", "durch", "gegen", "nach", "über", "um", "unter", "vor", "ohne", "statt", "anstatt",
+}
+# Konjunktionen/Adverbien, die zeigen, dass nach dem Begleitsatz ein neuer Satzteil beginnt:
+# „Magda“, sagt sie und fügt „…“ hinzu
+_CLAUSE_LINKS = {
+    "und", "oder", "aber", "als", "dann", "bevor", "nachdem", "während", "weil", "doch", "sondern",
+    "denn", "obwohl", "wenn", "sobald", "danach", "darauf", "anschließend", "schließlich",
+}
+_SENTENCE_START_CHARS = ".!?…:“”«»\"–—"
+
+
+def _at_sentence_start(before: str) -> bool:
+    """Steht ein öffnendes Anführungszeichen am Satzanfang (nicht mitten im Satz)?"""
+    s = before.rstrip()
+    return not s or s[-1] in _SENTENCE_START_CHARS
+
+
+def _clause_continues(after: str) -> bool:
+    """Ist das Zitat Satz-/Wortteil? (Satz geht klein weiter oder Bindestrich-Zusammensetzung)"""
+    if after[:1] and after[:1] in "-‐‑":  # Zusammensetzung: „Faust“-Ausgabe
+        return True
+    m = re.match(r"[ \u00a0]+(\w)", after)
+    return bool(m) and m.group(1).islower()
+
 
 class DirectSpeech(Task):
     id = "direct_speech"
@@ -228,7 +260,9 @@ class DirectSpeech(Task):
             tail_before = re.search(r"[\w\s]*$", stripped_before).group(0)
             tail_words = re.findall(r"\w+", tail_before)[-3:]
             ends_word = bool(stripped_before) and stripped_before[-1].isalnum()
-            if not continued and ends_word and any(self._is_verb(w) for w in tail_words):
+            word_before = tail_words[-1].lower() if tail_words else ""
+            if not continued and ends_word and any(self._is_verb(w) for w in tail_words) \
+                    and word_before not in _GOVERNING and not _clause_continues(after):
                 end = len(stripped_before)
                 add("WR-05", end - 1, o.pos + 1, [(end, end, ":")], safe=False)
             if stripped_before.endswith(",") and not continued:
@@ -245,9 +279,10 @@ class DirectSpeech(Task):
             # Satzzeichen am Ende
             m_after = re.match(r"\s*([\wäöüßÄÖÜ]+)", after)
             next_word = m_after.group(1) if m_after else ""
-            # Sieht der Inhalt wie ein Satz aus (nicht nur ein zitiertes Wort)?
-            sentence_like = last in "?!" and bool(last) or (first.isupper() and len(content.split()) >= 2)
-            verb_after = self._is_verb(next_word) and sentence_like and not intro_colon
+            # Nachgestellter Begleitsatz nur, wenn die Rede den Satz beginnt („Ja“ sagte er) –
+            # nicht bei Zitaten mitten im Satz (… und „Denk mal drüber nach“ gesagt).
+            verb_after = self._is_verb(next_word) and not intro_colon \
+                and _at_sentence_start(before)
             if last == "," and content.endswith(","):
                 if after.startswith(","):
                     add("WR-06", c.pos - 1, c.pos + 1, [(c.pos - 1, c.pos, "")])
@@ -289,10 +324,19 @@ class DirectSpeech(Task):
                 continue
             core = between.rstrip()
             words = re.findall(r"[\wäöüßÄÖÜ]+", core)
-            if words and not core.endswith(",") and any(self._is_verb(w) for w in words) \
+            lower = [w.lower() for w in words]
+            # Ein eingeschobener Begleitsatz ist kurz („sagte er leise“); enthält er eine
+            # Konjunktion oder steht vor dem Zitat ein Artikel/eine Präposition, ist das
+            # zweite Zitat Satzteil und keine Fortsetzung der Rede.
+            if not words or len(words) > 6 or _CLAUSE_LINKS & set(lower) or lower[-1] in _GOVERNING:
+                continue
+            if not _at_sentence_start(t[:o1.pos]):
+                continue
+            if not core.endswith(",") and any(self._is_verb(w) for w in words) \
                     and between.endswith((" ", "\u00a0")):
                 end = c1.pos + 1 + len(core)
-                add("WR-14", end - 1, o2.pos + 1, [(end, end, ",")])
+                cont = t[o2.pos + 1:o2.pos + 2]
+                add("WR-14", end - 1, o2.pos + 1, [(end, end, ",")], safe=cont.islower())
         return out
 
     # --------------------------------------------------------------- Anwenden
