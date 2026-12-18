@@ -1,16 +1,14 @@
 @echo off
-rem Baut dist\TextChecker\TextChecker.exe (Ordner-Variante, startet schneller als --onefile).
+rem Baut die Standalone-App als EINE Datei: dist\TextChecker.exe und dist\TextChecker-<version>-win64.zip
 cd /d "%~dp0"
-".venv\Scripts\python.exe" -m pip install pyinstaller || goto :error
-".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --windowed --name TextChecker ^
-    --add-data "textchecker\default_config;textchecker\default_config" ^
-    --collect-submodules textchecker.tasks ^
-    textchecker\__main__.py || goto :error
-xcopy /E /I /Y plugins dist\TextChecker\plugins >nul
-echo.
-echo Fertig: dist\TextChecker\TextChecker.exe
-echo Konfiguration wird beim ersten Start in dist\TextChecker\config angelegt.
+if not exist ".venv\Scripts\python.exe" (
+    python -m venv .venv || goto :error
+    ".venv\Scripts\python.exe" -m pip install -r requirements.txt || goto :error
+)
+".venv\Scripts\python.exe" -m pip install -q "pyinstaller>=6.16" || goto :error
+".venv\Scripts\python.exe" tools\build_exe.py || goto :error
 exit /b 0
 :error
 echo Build fehlgeschlagen.
 pause
+exit /b 1

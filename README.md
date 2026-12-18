@@ -10,13 +10,59 @@ eine Sicherungskopie anzulegen.
 
 ## Start
 
+### Standalone-App (ohne Python)
+
+`TextChecker.exe` ist **eine einzige Datei**, die Python, Qt und alle Bibliotheken
+enthält. Man kann sie an einen beliebigen Ort kopieren, zum Beispiel auf den Desktop oder
+nach `C:\Tools\TextChecker\`, und per Doppelklick starten. Man kann auch eine `.docx`
+auf die EXE ziehen. Eine Installation ist nicht nötig.
+
+* Der Start dauert einige Sekunden, weil sich die App zunächst in einen temporären
+  Ordner entpackt.
+* Beim ersten Start legt die App **neben der EXE** den Ordner `config/` an. Dort liegen
+  die Einstellungen, und dort bleiben sie bei einem Update erhalten: Beim Update einfach
+  die EXE ersetzen.
+* Am besten legt man die EXE in einen eigenen Ordner, damit `config/` und `plugins/` dort
+  zusammenbleiben.
+* Eigene Aufgaben gehören in den Ordner `plugins/` neben der EXE. Plugins können nur die
+  Bibliotheken nutzen, die in der App enthalten sind (python-docx, lxml, PyYAML, PySide6
+  und die Python-Standardbibliothek).
+* Die EXE ist nicht digital signiert. Auf fremden Rechnern kann beim ersten Start die
+  Windows-SmartScreen-Warnung erscheinen. Man bestätigt sie mit
+  „Weitere Informationen → Trotzdem ausführen“.
+
+**Die Standalone-App bauen** (Entwickler):
+
+```
+build_exe.bat
+```
+
+Das Skript führt [tools/build_exe.py](tools/build_exe.py) mit
+[tools/textchecker.spec](tools/textchecker.spec) aus. Es baut mit PyInstaller, lässt nicht
+benötigte Qt-Teile weg und startet einen Selbsttest. Dabei wird nur die EXE in einen leeren
+Ordner kopiert und ohne Python im PATH gestartet.
+
+Ergebnis:
+
+* `dist\TextChecker.exe` (ca. 33 MB)
+* `dist\TextChecker-<version>-win64.zip` (EXE, Plugin-Vorlage und README)
+
+Den Ordner `build\` mit seinen Zwischendateien löscht das Skript am Ende.
+
+Diagnose ohne Konsole:
+
+```
+TextChecker.exe --selftest datei.docx
+```
+
+Der Befehl schreibt `datei.selftest.json` mit den geladenen Aufgaben und eventuellen Fehlern.
+
+### Aus dem Quellcode (mit Python 3.11+)
+
 ```
 start.bat                 (richtet beim ersten Start die Python-Umgebung ein)
 start.bat datei.docx      (öffnet direkt ein Dokument)
 ```
-
-Alternativ kann man in der eingerichteten Umgebung `python -m textchecker` aufrufen.
-Eine EXE ohne Python-Installation baut `build_exe.bat` (Ergebnis: `dist\TextChecker\`).
 
 ## Bedienung
 
@@ -175,6 +221,7 @@ textchecker/
 config/          Ihre Konfiguration (wird automatisch angelegt)
 plugins/         nachgerüstete Aufgaben
 tests/           pytest-Tests inkl. präpariertem Beispieldokument (make_sample.py)
+tools/           build_exe.py (Standalone-Build), make_icon.py (Programmsymbol)
 ```
 
 **Bewusste Grenzen:**
