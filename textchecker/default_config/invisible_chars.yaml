@@ -1,0 +1,101 @@
+# Konfiguration "KI-Check simpel": unsichtbare bzw. verdächtige Zeichen
+#
+# Je Gruppe:
+#   name:        Anzeigename
+#   codepoints:  Liste einzelner Zeichen, z.B. ["U+200B", "U+200C"]
+#   ranges:      Liste von Bereichen, z.B. [["U+E0000", "U+E007F"]]
+#   action:      remove       -> wird entfernt (vorausgewählt)
+#                replace      -> wird durch 'replacement' ersetzt (vorausgewählt)
+#                report_only  -> wird gemeldet, aber NICHT vorausgewählt
+#                               (wird beim Anhaken entfernt bzw. ersetzt)
+#   replacement: Ersatztext für 'replace', z.B. " " oder "U+0020"
+#   enabled:     false = Gruppe wird nicht geprüft
+#   note:        Erklärung (erscheint im Protokoll)
+
+groups:
+  - name: Zero Width Space
+    codepoints: ["U+200B"]
+    action: remove
+    enabled: true
+    note: Unsichtbares Leerzeichen ohne Breite – häufiges Artefakt/Wasserzeichen in KI-Texten.
+  - name: Zero Width Non-Joiner / Joiner
+    codepoints: ["U+200C", "U+200D"]
+    action: remove
+    enabled: true
+    note: Steuerzeichen für Ligaturen – in deutschem Fließtext ohne Funktion.
+  - name: Word Joiner / Invisible Operators
+    codepoints: ["U+2060", "U+2061", "U+2062", "U+2063", "U+2064"]
+    action: remove
+    enabled: true
+    note: Unsichtbare Formatzeichen.
+  - name: Byte Order Mark / Zero Width No-Break Space
+    codepoints: ["U+FEFF"]
+    action: remove
+    enabled: true
+    note: BOM mitten im Text – stammt meist aus kopiertem Text.
+  - name: Richtungssteuerzeichen (Bidi)
+    codepoints: ["U+200E", "U+200F", "U+061C", "U+202A", "U+202B", "U+202C", "U+202D", "U+202E",
+                 "U+2066", "U+2067", "U+2068", "U+2069"]
+    action: remove
+    enabled: true
+    note: Steuern die Schreibrichtung – in deutschem Text verdächtig (auch "Trojan Source").
+  - name: Unicode-Tag-Zeichen
+    ranges: [["U+E0000", "U+E007F"]]
+    action: remove
+    enabled: true
+    note: Unsichtbare Kopie von ASCII-Zeichen – bekannte Technik für versteckte Wasserzeichen/Botschaften.
+  - name: Variation Selectors
+    ranges: [["U+FE00", "U+FE0F"], ["U+E0100", "U+E01EF"]]
+    action: report_only
+    enabled: true
+    note: Können zum Verstecken von Daten genutzt werden; bei Emojis aber auch legitim.
+  - name: Mongolischer Vokaltrenner / Hangul-Füller
+    codepoints: ["U+180E", "U+115F", "U+1160", "U+3164", "U+FFA0"]
+    action: remove
+    enabled: true
+    note: Unsichtbare bzw. leere Zeichen ohne Funktion im Deutschen.
+  - name: Schmales geschütztes Leerzeichen
+    codepoints: ["U+202F"]
+    action: replace
+    replacement: "U+0020"
+    enabled: true
+    note: Typisch für KI-Ausgaben (z.B. vor Einheiten/Prozent); wird durch normales Leerzeichen ersetzt.
+  - name: Sonder-Leerzeichen (En/Em/Thin/Hair …)
+    codepoints: ["U+2000", "U+2001", "U+2002", "U+2003", "U+2004", "U+2005", "U+2006", "U+2007",
+                 "U+2008", "U+2009", "U+200A", "U+205F", "U+3000"]
+    action: replace
+    replacement: "U+0020"
+    enabled: true
+    note: Ungewöhnliche Leerzeichenbreiten – in Word-Texten meist aus kopiertem Text.
+  - name: Geschütztes Leerzeichen
+    codepoints: ["U+00A0"]
+    action: report_only
+    enabled: true
+    note: Oft legitim (z.B. "z. B.", "10 %"), in großer Zahl aber verdächtig.
+  - name: Weicher Trennstrich
+    codepoints: ["U+00AD"]
+    action: report_only
+    enabled: true
+    note: Bedingter Trennstrich – kann legitim sein.
+  - name: Zeilen-/Absatztrenner (Unicode)
+    codepoints: ["U+2028", "U+2029"]
+    action: remove
+    enabled: true
+    note: Unicode-Umbrüche, die Word nicht als Umbruch behandelt.
+
+# Text, der durch Formatierung unsichtbar ist
+hidden_formatting:
+  enabled: true
+  check_vanish: true          # Schriftattribut "ausgeblendet"
+  check_white_font: true      # weiße Schriftfarbe
+  max_font_size_pt: 2         # Schrift <= dieser Größe gilt als unsichtbar (0 = aus)
+  action: report_only         # report_only | remove
+
+# Dokumenteigenschaften (Autor, Kommentar …) mit Hinweisen auf KI-/Skript-Erzeugung
+metadata:
+  enabled: true
+  fields: [author, last_modified_by, comments, keywords, subject, title, category, content_status]
+  patterns: ["chatgpt", "openai", "gpt-?\\d", "claude", "anthropic", "gemini", "bard", "copilot",
+             "llama", "mistral", "perplexity", "deepseek", "python-docx", "docx4j", "\\bllm\\b",
+             "\\bki\\b", "\\bai\\b", "sprachmodell", "language model"]
+  action: report_only         # report_only | clear

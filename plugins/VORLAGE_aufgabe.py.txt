@@ -1,0 +1,52 @@
+"""Vorlage für eine neue Aufgabe.
+
+So rüsten Sie eine Aufgabe nach:
+1. Diese Datei kopieren und als  plugins/<name>.py  speichern (Endung .py!).
+2. id, name, description anpassen, analyze() und apply() implementieren.
+3. TextChecker neu starten – die Aufgabe erscheint automatisch in der Auswahlliste.
+
+Beispiel unten: findet doppelte Leerzeichen und ersetzt sie nach Bestätigung durch eines.
+"""
+from __future__ import annotations
+
+import re
+
+from textchecker.core.scope import Scope
+from textchecker.core.task_base import Change, Finding, Option, Task, TaskContext
+from textchecker.core.textops import remove_range
+
+
+class DoppelteLeerzeichen(Task):
+    id = "doppelte_leerzeichen"            # eindeutig, wird im Protokoll-Dateinamen verwendet
+    name = "Doppelte Leerzeichen"
+    description = "Findet mehrere aufeinanderfolgende Leerzeichen und ersetzt sie durch eines."
+    modifies_text = True                    # False, wenn nur Kommentare eingefügt werden
+    config_files: list[str] = []            # eigene YAML-Dateien in config/ (erscheinen im Dialog)
+    apply_label = "Ausgewählte korrigieren"
+    order = 50                              # Position in der Auswahlliste
+
+    def options(self, ctx: TaskContext) -> list[Option]:
+        return [Option("tracked", "Als Änderungsverfolgung", "bool", False)]
+
+    def analyze(self, ctx: TaskContext, scope: Scope, opts: dict) -> list[Finding]:
+        out = []
+        for para in scope.paragraphs():
+            text = ctx.model.paragraphs[para].text
+            for m in re.finditer(r" {2,}", text):
+                if scope.contains(para, m.start(), m.end()):
+                    out.append(Finding(self.id, para, m.start(), m.end(), m.group(0),
+                                       title=f"{len(m.group(0))} Leerzeichen",
+                                       message="Mehrere Leerzeichen hintereinander.",
+                                       rule_id="WS-01", severity=1,
+                                       action="replace", replacement=" "))
+        return out
+
+    def apply(self, ctx: TaskContext, findings: list[Finding], opts: dict) -> list[Change]:
+        changes = []
+        # von hinten nach vorne, damit Positionen gültig bleiben
+        for f in sorted(findings, key=lambda f: (f.para, f.start), reverse=True):
+            info = ctx.model.paragraphs[f.para]
+            remove_range(ctx.model, info, f.start, f.end, " ", opts.get("tracked", False),
+                         ctx.config.author)
+            changes.append(Change(f, "angewendet", "durch ein Leerzeichen ersetzt"))
+        return changes

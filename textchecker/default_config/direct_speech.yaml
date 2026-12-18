@@ -1,0 +1,81 @@
+# Konfiguration "Wörtliche Rede"
+#
+# rules: je Regel an/aus und Gewicht (1 = Hinweis mit geringerer Sicherheit, 2 = Fehler)
+#        Hinweise (Gewicht 1) werden im Korrekturmodus nicht automatisch vorausgewählt.
+# verbs: Verben, die wörtliche Rede einleiten/begleiten (Begleitsatz). Kleinschreibung.
+
+rules:
+  WR-01: {enabled: true, weight: 2}   # Leerzeichen nach öffnendem Anführungszeichen
+  WR-02: {enabled: true, weight: 2}   # Leerzeichen vor schließendem Anführungszeichen
+  WR-03: {enabled: true, weight: 2}   # Leerzeichen vor öffnendem Anführungszeichen fehlt
+  WR-04: {enabled: true, weight: 2}   # Leerzeichen nach schließendem Anführungszeichen fehlt
+  WR-05: {enabled: true, weight: 1}   # Doppelpunkt nach Redeeinleitung fehlt
+  WR-06: {enabled: true, weight: 2}   # Komma steht vor statt hinter dem schließenden Zeichen
+  WR-07: {enabled: true, weight: 2}   # Schlusspunkt vor nachgestelltem Begleitsatz
+  WR-08: {enabled: true, weight: 2}   # Komma vor nachgestelltem Begleitsatz fehlt
+  WR-09: {enabled: true, weight: 2}   # Frage-/Ausrufezeichen steht außerhalb der Rede
+  WR-10: {enabled: true, weight: 2}   # doppelter Satzschluss („…?“.)
+  WR-11: {enabled: true, weight: 2}   # Schlusspunkt außerhalb statt innerhalb der Rede
+  WR-12: {enabled: true, weight: 2}   # Leerzeichen vor Satzzeichen
+  WR-13: {enabled: true, weight: 2}   # Leerzeichen nach Satzzeichen fehlt
+  WR-14: {enabled: true, weight: 2}   # Komma vor fortgesetzter Rede fehlt
+  WR-15: {enabled: true, weight: 1}   # Rede nach Doppelpunkt beginnt klein
+  WR-16: {enabled: true, weight: 2}   # Anführungszeichen ohne Gegenstück
+  WR-17: {enabled: true, weight: 1}   # nicht-deutsche / uneinheitliche Anführungszeichen
+  WR-18: {enabled: true, weight: 1}   # verschachtelte Rede mit doppelten statt halben Zeichen
+  WR-19: {enabled: true, weight: 1}   # Komma statt Doppelpunkt vor der Rede
+
+verbs: [
+  sagen, sagt, sagte, sagten, sagst, sage, gesagt,
+  fragen, fragt, fragte, fragten, fragst, frage, gefragt,
+  rufen, ruft, rief, riefen, rufe,
+  antworten, antwortet, antwortete, antworteten,
+  meinen, meint, meinte, meinten,
+  erwidern, erwidert, erwiderte, erwiderten,
+  entgegnen, entgegnet, entgegnete, entgegneten,
+  flüstern, flüstert, flüsterte, flüsterten,
+  schreien, schreit, schrie, schrien,
+  brüllen, brüllt, brüllte, brüllten,
+  erklären, erklärt, erklärte, erklärten,
+  erzählen, erzählt, erzählte, erzählten,
+  murmeln, murmelt, murmelte, murmelten,
+  betonen, betont, betonte, betonten,
+  bemerken, bemerkt, bemerkte, bemerkten,
+  sprechen, spricht, sprach, sprachen,
+  denken, denkt, dachte, dachten,
+  seufzen, seufzt, seufzte, seufzten,
+  lachen, lacht, lachte, lachten,
+  stöhnen, stöhnt, stöhnte, stöhnten,
+  flehen, fleht, flehte, flehten,
+  befehlen, befiehlt, befahl, befahlen,
+  bitten, bittet, bat, baten,
+  versprechen, verspricht, versprach, versprachen,
+  gestehen, gesteht, gestand, gestanden,
+  behaupten, behauptet, behauptete, behaupteten,
+  beteuern, beteuert, beteuerte, beteuerten,
+  warnen, warnt, warnte, warnten,
+  wiederholen, wiederholt, wiederholte, wiederholten,
+  stammeln, stammelt, stammelte, stammelten,
+  stottern, stottert, stotterte, stotterten,
+  wispern, wispert, wisperte, wisperten,
+  raunen, raunt, raunte, raunten,
+  zischen, zischt, zischte, zischten,
+  knurren, knurrt, knurrte, knurrten,
+  jammern, jammert, jammerte, jammerten,
+  klagen, klagt, klagte, klagten,
+  schimpfen, schimpft, schimpfte, schimpften,
+  fluchen, flucht, fluchte, fluchten,
+  kreischen, kreischt, kreischte, kreischten,
+  schluchzen, schluchzt, schluchzte, schluchzten,
+  protestieren, protestiert, protestierte, protestierten,
+  ergänzen, ergänzt, ergänzte, ergänzten,
+  einwerfen, wirft, warf, warfen,
+  einwenden, wendet, wandte, wandten,
+  fortfahren, fährt, fuhr, fuhren,
+  hinzufügen, fügt, fügte, fügten,
+  zugeben, gibt, gab, gaben,
+  nachhaken, hakt, hakte, hakten,
+  verkünden, verkündet, verkündete, verkündeten,
+  schreiben, schreibt, schrieb, schrieben,
+  lesen, liest, las, lasen
+]

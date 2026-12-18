@@ -1,0 +1,15 @@
+# Allgemeine Einstellungen von TextChecker
+
+# Autor/Kürzel für Word-Kommentare und die Änderungsverfolgung
+author: "KI-Check"
+initials: "KI"
+
+# Unsichtbare Zeichen standardmäßig als Änderungsverfolgung entfernen?
+# (kann vor jedem Lauf in der Oberfläche umgestellt werden)
+tracked_changes_default: false
+
+# Vorschlag beim Speichern: <Name><Suffix>.docx
+output_suffix: "_checked"
+
+# Ordner für Protokolle – relativ zum Dokument oder absoluter Pfad
+log_dir: "logs"

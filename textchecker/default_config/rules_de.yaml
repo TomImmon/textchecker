@@ -1,0 +1,249 @@
+# Regelwerk "KI-Check erweitert" (deutsch)
+#
+# Es wird NICHTS automatisch korrigiert. Jeder Fund wird als Word-Kommentar markiert.
+#
+# Gemeinsame Felder je Regel:
+#   id:        eindeutige Kennung (steht im Kommentar und im Protokoll)
+#   enabled:   false = Regel aus
+#   category:  Kategorie (erscheint im Kommentar)
+#   weight:    1 = schwaches, 2 = mittleres, 3 = starkes Indiz
+#   message:   Erklärung im Kommentar
+#
+# Regeltypen:
+#   pattern              Reguläre Ausdrücke (Python-Syntax), Liste unter 'patterns'
+#                        ignore_case: true/false (Standard true)
+#                        min_count:   erst melden, wenn mind. so oft gefunden (Standard 1)
+#                        count_in:    paragraph | scope – worauf sich min_count bezieht
+#   sentence_uniformity  Absätze mit auffällig gleich langen Sätzen
+#                        min_sentences, max_cv (Variationskoeffizient der Satzlängen)
+#   bold_lead_in         Absätze, die mit fettem "Begriff:" beginnen (Markdown-Listenstil)
+#                        min_paragraphs: erst ab so vielen Absätzen im Bereich melden
+#
+# Tipp: Muster in einfache Anführungszeichen setzen, dann muss '\' nicht verdoppelt werden.
+
+settings:
+  comment_prefix: "[KI-Check]"
+
+rules:
+  # ------------------------------------------------------------ Chatbot-Reste
+  - id: DE-BOT-001
+    type: pattern
+    category: Chatbot-Rest
+    weight: 3
+    message: Typische Formulierung aus einer Chat-Antwort, die beim Kopieren stehen geblieben ist.
+    patterns:
+      - '\bals (eine )?(ki|künstliche intelligenz|ki-modell|ki-sprachmodell|sprachmodell)\b'
+      - '\bich hoffe,? (das|dies|diese \w+) hilft\b'
+      - '\b(gerne|gern) helfe ich\b'
+      - '\b(gute|großartige|ausgezeichnete|spannende|interessante) frage\b'
+      - '\b(stand meines wissens|mein(em)? wissensstand|meines trainings)\b'
+      - '\b(lass|lasst|lassen sie) (mich|uns) wissen\b'
+      - '\b(falls|wenn) (du|sie) (weitere|noch|andere) fragen\b'
+      - '\bzögern sie nicht\b'
+      - '\bsoll ich (dir|ihnen) (noch|auch|dabei)\b'
+      - '\bhier (ist|sind) (eine|ein|die|einige|ein paar) (überarbeitete|mögliche|kurze|ausführliche|detaillierte|zusammenfassung|übersicht|vorschläge|beispiel)'
+      - '^(natürlich|selbstverständlich|absolut|gerne)[!.,:]'
+
+  # ------------------------------------------------------- Markdown-Reste
+  - id: DE-MD-001
+    type: pattern
+    category: Markdown-Rest
+    weight: 3
+    ignore_case: false
+    message: Markdown-Formatierung im Fließtext – Hinweis auf kopierten Chat-/KI-Text.
+    patterns:
+      - '\*\*[^*\n]{1,120}\*\*'
+      - '^#{1,6}\s+\S'
+      - '`[^`\n]{1,80}`'
+      - '\[[^\]\n]{1,80}\]\((https?://|www\.)[^)\s]+\)'
+      - '^\s*\|.*\|\s*$'
+      - '^\s*[-*]\s+\*\*'
+
+  # ------------------------------------------------------ Typische Floskeln
+  - id: DE-PHR-001
+    type: pattern
+    category: Floskel
+    weight: 2
+    message: Einleitungs-/Rahmenfloskel, die in KI-Texten überdurchschnittlich häufig vorkommt.
+    patterns:
+      - '\bin der (heutigen|modernen|digitalen|schnelllebigen|globalisierten|heutigen schnelllebigen|heutigen digitalen) (welt|zeit|gesellschaft|ära|landschaft|arbeitswelt)\b'
+      - '\bim (heutigen |modernen )?(digitalen )?zeitalter\b'
+      - '\bin einer (zunehmend|immer) \w+ (welt|gesellschaft)\b'
+      - '\bin einer welt, in der\b'
+      - '\bschnelllebig\w*\b'
+      - '\bimmer (schneller|komplexer) werdend\w*\b'
+
+  - id: DE-PHR-002
+    type: pattern
+    category: Floskel
+    weight: 2
+    message: Betonungsfloskel ("Es ist wichtig zu beachten …") – typisch für KI-generierte Texte.
+    patterns:
+      - '\bes ist (besonders |äußerst |sehr )?(wichtig|entscheidend|essenziell|essentiell|unerlässlich|ratsam|erwähnenswert|bemerkenswert) (zu beachten|zu betonen|hervorzuheben|zu verstehen|zu erwähnen|anzumerken|festzuhalten)\b'
+      - '\bes ist erwähnenswert\b'
+      - '\bes sei (darauf )?hingewiesen\b'
+      - '\bes (lohnt|empfiehlt) sich,? (zu beachten|zu betonen|hervorzuheben)\b'
+      - '\bnicht hoch genug (ein)?(zu )?(schätzen|geschätzt)\b'
+      - '\bkann nicht (genug )?(überbetont|unterschätzt) werden\b'
+
+  - id: DE-PHR-003
+    type: pattern
+    category: Floskel
+    weight: 2
+    message: Schluss-/Zusammenfassungsfloskel – in KI-Texten sehr häufig am Absatz- oder Textende.
+    patterns:
+      - '\bzusammenfassend (lässt sich|kann man|ist|bleibt) (sagen|festhalten|feststellen|festzuhalten)?\b'
+      - '\babschließend (lässt sich|kann man|bleibt) (sagen|festhalten|feststellen)\b'
+      - '\b(insgesamt|alles in allem) (zeigt sich|lässt sich (sagen|festhalten))\b'
+      - '\bletztendlich (lässt sich|zeigt sich|bleibt)\b'
+      - '\b(kurz gesagt|auf den punkt gebracht)\b'
+
+  - id: DE-PHR-004
+    type: pattern
+    category: Floskel
+    weight: 2
+    message: Formelhafte Bedeutungs-Formulierung ("spielt eine entscheidende Rolle" …).
+    patterns:
+      - '\bspiel(t|en|te|ten)\b[^.!?]{0,60}?\beine (entscheidende|zentrale|wichtige|wesentliche|maßgebliche|bedeutende|tragende|schlüssel)\s?rolle\b'
+      - '\bschlüsselrolle\b'
+      - '\bvon (entscheidender|zentraler|größter|immenser|essenzieller) bedeutung\b'
+      - '\bunterstreicht (die|den|das) (bedeutung|wichtigkeit|notwendigkeit|relevanz)\b'
+      - '\bzeugt von\b'
+      - '\b(das|ihr|sein) (volle|ganzes?) potenzial (zu )?(entfalten|ausschöpfen|nutzen)\b'
+      - '\b(neue|ungeahnte|vielfältige) möglichkeiten (zu )?(eröffnen|erschließen|eröffnet)\b'
+      - '\b(chancen und herausforderungen|herausforderungen und chancen)\b'
+      - '\bein (tiefer(er|es)?|umfassend(er|es)?) (einblick|verständnis)\b'
+      - '\b(eine|die) brücke (zwischen|schlagen)\b'
+      - '\bnavigier(en|t) (durch|in) (die|der|den)\b'
+      - '\b(komplexe|vielschichtige|dynamische) landschaft\b'
+
+  - id: DE-PHR-005
+    type: pattern
+    category: Floskel
+    weight: 2
+    message: Überleitung im Stil "Tauchen wir ein …" / "Werfen wir einen Blick …".
+    patterns:
+      - '\b(tauchen|tauche) (wir|sie|du)? ?(tiefer )?(ein|in)\b'
+      - '\beintauchen\b'
+      - '\bwerfen wir (nun )?(einen|einen genaueren|einen näheren) blick\b'
+      - '\b(lass|lasst) uns (einen blick|gemeinsam|tiefer|genauer)\b'
+      - '\bim (folgenden|nächsten) (abschnitt|kapitel|teil) (werden|wird|schauen|betrachten|beleuchten)\b'
+      - '\bbeleuchte(n|t) (wir )?(die|das|den) (verschiedenen|wichtigsten|zentralen)\b'
+
+  # ----------------------------------------------------------- Satzbau
+  - id: DE-STR-001
+    type: pattern
+    category: Satzbau
+    weight: 2
+    message: Kontrast-Konstruktion "Es geht nicht (nur) um X – es geht um Y" – rhetorisches Muster vieler KI-Texte.
+    patterns:
+      - '\b(es geht|es handelt sich) nicht (nur |bloß |lediglich )?um\b[^.!?]{0,120}?\b(sondern|es geht um|vielmehr)\b'
+      - '\bdas ist nicht (nur|bloß|einfach)\b[^.!?]{0,80}?\b(sondern|es ist)\b'
+
+  - id: DE-STR-002
+    type: pattern
+    category: Satzbau
+    weight: 1
+    min_count: 2
+    count_in: scope
+    message: Wiederholte Konstruktion "nicht nur … sondern auch" im gewählten Bereich.
+    patterns:
+      - '\bnicht nur\b[^.!?]{0,150}?\bsondern auch\b'
+
+  - id: DE-STR-003
+    type: pattern
+    category: Satzbau
+    weight: 2
+    ignore_case: false
+    message: Kurze rhetorische Frage, die sofort selbst beantwortet wird ("Das Ergebnis? Ein …").
+    patterns:
+      - '(?:^|(?<=[.!:]\s))[A-ZÄÖÜ][\wäöüß-]*(?:\s+[\wäöüß-]+){0,3}\?\s+(?=[A-ZÄÖÜ])'
+
+  - id: DE-STR-004
+    type: pattern
+    category: Satzbau
+    weight: 1
+    min_count: 2
+    count_in: paragraph
+    message: Häufung von Dreier-Aufzählungen ("A, B und C") in einem Absatz – typisches KI-Rhythmusmuster.
+    patterns:
+      - '\b[\wäöüß-]+, [\wäöüß-]+ und [\wäöüß-]+\b'
+
+  - id: DE-STAT-001
+    type: sentence_uniformity
+    category: Stil (Statistik)
+    weight: 1
+    min_sentences: 5
+    max_cv: 0.22
+    message: Die Sätze dieses Absatzes sind auffällig gleich lang (geringe "Burstiness") – menschliche Texte variieren stärker.
+
+  # ---------------------------------------------------------- Typografie
+  - id: DE-TYP-001
+    type: pattern
+    category: Typografie
+    weight: 2
+    ignore_case: false
+    message: Geviertstrich (—) ist im Deutschen unüblich (dort üblich ist der Halbgeviertstrich – mit Leerzeichen). Typisch für KI-Texte.
+    patterns:
+      - '—'
+
+  - id: DE-TYP-002
+    type: pattern
+    category: Typografie
+    weight: 1
+    ignore_case: false
+    message: Englische Anführungszeichen (“…”) in deutschem Text – deutsch wäre „…“.
+    patterns:
+      - '“[^„”“\n]{1,200}”'
+
+  - id: DE-TYP-003
+    type: pattern
+    category: Typografie
+    weight: 1
+    ignore_case: false
+    message: Gerade Anführungszeichen ("…") – Word ersetzt diese beim Tippen normalerweise automatisch; Hinweis auf eingefügten Text.
+    patterns:
+      - '"[^"\n]{1,200}"'
+
+  - id: DE-TYP-004
+    type: pattern
+    category: Typografie
+    weight: 2
+    ignore_case: false
+    message: Emoji im Fließtext – häufig in KI-Ausgaben (z.B. als Aufzählungszeichen).
+    patterns:
+      - '[\U0001F300-\U0001FAFF\u2705\u2714\u2728\u274C\u2B50\u27A1]'
+
+  - id: DE-TYP-005
+    type: pattern
+    category: Typografie
+    weight: 1
+    min_count: 3
+    count_in: paragraph
+    ignore_case: false
+    message: Viele Gedankenstriche in einem Absatz.
+    patterns:
+      - '\s[–—]\s'
+
+  - id: DE-FMT-001
+    type: bold_lead_in
+    category: Formatierung
+    weight: 2
+    min_paragraphs: 3
+    message: Mehrere Absätze beginnen mit einem fett gesetzten "Begriff:" – typisches Listenformat von KI-Antworten.
+
+  # ----------------------------------------------------- Modewörter (schwach)
+  - id: DE-LEX-001
+    type: pattern
+    category: Wortwahl
+    weight: 1
+    message: Wort, das in KI-generierten deutschen Texten überdurchschnittlich häufig vorkommt (schwaches Indiz).
+    patterns:
+      - '\b(facettenreich|vielschichtig|nahtlos|ganzheitlich|maßgeschneidert|bahnbrechend|wegweisend|transformativ|revolutionier\w*)\w*\b'
+      - '\b(paradigmenwechsel|synergie\w*|mehrwert|meilenstein|eckpfeiler|grundpfeiler|herzstück|gamechanger|game-changer)\b'
+      - '\b(unerlässlich|essenziell|essentiell|unabdingbar|maßgeblich|nicht zuletzt|darüber hinaus|des weiteren)\b'
+      - '\b(innovative lösungen|nachhaltigen erfolg|robuste\w* (lösung|grundlage|ansatz))\b'
+      - '\b(spannungsfeld|zusammenspiel|wechselspiel)\b'
+      - '\b(fungiert|dient) als (grundlage|fundament|katalysator|brücke|sprungbrett)\b'
+      - '\beine vielzahl (von|an)\b'
+      - '\bein breites spektrum\b'
